@@ -77,6 +77,7 @@ input[type=text]{margin-bottom:10px}
 .dn{display:flex;align-items:center;gap:14px}.dn svg{width:120px;height:120px;flex:none}.dn b{font-size:22px}
 .ach{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px;opacity:.75;filter:grayscale(.7)}.ach.ok{opacity:1;filter:none;border-color:var(--yellow);box-shadow:var(--shadow)}.ae{font-size:32px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:var(--bg);flex:none}.ach.ok .ae{background:var(--yellow)}
 nav button{font-size:11px!important}
+.av{font-size:22px}.pick{max-height:190px;overflow-y:auto}.ci{font-size:16px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line);z-index:5}
 nav button{flex:1;max-width:130px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:6px 2px;border-radius:14px;cursor:pointer}
 nav button b{display:block;font-size:22px;font-weight:400}
@@ -95,7 +96,7 @@ nav button.on{background:var(--bg);color:var(--ink);font-weight:700}
 <div id="toast"></div>
 <script>
 const TR={"Palacio Dragón":["🐉","#ef4444","#f59e0b"],"Parque Viaducto":["🌉","#3b82f6","#06b6d4"],"Pueblo Wuhu":["🏝️","#10b981","#14b8a6"],"Estadio de Batalla":["🏟️","#f97316","#eab308"],"Circuito de Batalla":["🏁","#6366f1","#8b5cf6"],"Mansión de Luigi":["👻","#16a34a","#4d7c0f"],"Estación Lunar":["🌙","#7c3aed","#1e3a8a"],"Cielo Azucarado":["🍭","#ec4899","#f472b6"]};
-const ROSTER=["Mario","Luigi","Peach","Daisy","Rosalina","Yoshi","Toad","Toadette","Koopa Troopa","Bowser","Bowsitos","Donkey Kong","Diddy Kong","Funky Kong","Wario","Waluigi","Mario de Metal","Peach Oro Rosa","Mario Dorado","Mario Tanuki","Gato Peach","Baby Mario","Baby Luigi","Baby Peach","Baby Daisy","Baby Rosalina","Lakitu","Shy Guy","Birdo","Huesitos","Bowser Huesitos","Rey Boo","Petey Piranha","Wiggler","Pauline","Peachette","Larry","Lemmy","Wendy","Ludwig","Iggy","Roy","Morton","Link","Canela","Aldeano","Aldeana","Inkling Chico","Inkling Chica","Octoling Chico","Octoling Chica","Mii"];
+const ROSTER=["Mario","Luigi","Peach","Daisy","Rosalina","Yoshi","Toad","Toadette","Koopa Troopa","Bowser","Bowser Jr.","Bowsitos","Donkey Kong","Diddy Kong","Funky Kong","Wario","Waluigi","Mario de Metal","Peach Oro Rosa","Mario Dorado","Mario Tanuki","Gato Peach","Baby Mario","Baby Luigi","Baby Peach","Baby Daisy","Baby Rosalina","Lakitu","Shy Guy","Birdo","Huesitos","Rey Boo","Petey Piranha","Wiggler","Pauline","Peachette","Larry","Lemmy","Wendy","Ludwig","Iggy","Roy","Morton","Link","Canela","Aldeano","Aldeana","Inkling Chico","Inkling Chica","Octoling Chico","Octoling Chica","Mii"];
 const TABS=[["par","🎮","Partida"],["riv","👾","Rivales"],["pis","🗺️","Pistas"],["gra","📊","Gráficas"],["log","🏆","Logros"],["his","📜","Historial"]];
 const KEY="mk8d-batallas-v1",K2="mk8d-activa-v1";
 const RAW1=`> Palacio Dragón
@@ -256,7 +257,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S.games));localStora
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
-const av=n=>`<div class="av" style="background:hsl(${hue(n)} 70% 52%)">${esc(n[0].toUpperCase())}</div>`;
+const IC={"Mario":"🧢","Luigi":"🍀","Peach":"👑","Daisy":"🌼","Rosalina":"🌌","Yoshi":"🥚","Toad":"🍄","Toadette":"🎀","Koopa Troopa":"🐢","Bowser":"🔥","Bowsitos":"☠️","Bowser Jr.":"🖌️","Donkey Kong":"🍌","Diddy Kong":"🐒","Funky Kong":"😎","Wario":"💰","Waluigi":"💜","Mario de Metal":"🤖","Peach Oro Rosa":"💗","Mario Dorado":"🥇","Mario Tanuki":"🍃","Gato Peach":"🐱","Baby Mario":"🍼","Baby Luigi":"🧸","Baby Peach":"🍑","Baby Daisy":"🌻","Baby Rosalina":"🌠","Lakitu":"☁️","Shy Guy":"🎭","Birdo":"🦩","Huesitos":"💀","Rey Boo":"👻","Petey Piranha":"🌱","Wiggler":"🐛","Pauline":"🎤","Peachette":"🌷","Larry":"💙","Lemmy":"🎪","Wendy":"💋","Ludwig":"🎻","Iggy":"🧪","Roy":"💪","Morton":"🔨","Link":"🗡️","Canela":"🐶","Aldeano":"🏡","Aldeana":"🌳","Inkling Chico":"🦑","Inkling Chica":"🦑","Octoling Chico":"🐙","Octoling Chica":"🎧","Mii":"🙂"};
+const av=n=>`<div class="av" style="background:hsl(${hue(n)} 85% 91%);box-shadow:inset 0 0 0 3px hsl(${hue(n)} 70% 62%)">${IC[n]||"🎮"}</div>`;
 const tg=t=>(TR[t]||["🎈","#888","#aaa"]);
 const tbg=t=>`linear-gradient(135deg,${tg(t)[1]},${tg(t)[2]})`;
 const dl=d=>/^\d{4}-/.test(d)?new Date(d+"T12:00").toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"}):d;
@@ -328,7 +330,23 @@ const ACH=[
 ["🛡️","Intocable","5 globos a un rival sin que te quite ninguno",G=>[mxx(agg(G,"r").filter(x=>x.b==0).map(x=>x.a)),5]],
 ["👑","Rey de la pista","+10 de balance en una sola pista",G=>[mxx(agg(G,"t").map(x=>x.a-x.b)),10]],
 ["🔥","Gran jornada","+10 de balance en una ronda o día",G=>[mxx(agg(G,"d").map(x=>x.a-x.b)),10]],
-["🏆","Maestro de pistas","Balance positivo en las 8 pistas",G=>[agg(G,"t").filter(x=>x.a>x.b).length,8]]];
+["🏆","Maestro de pistas","Balance positivo en las 8 pistas",G=>[agg(G,"t").filter(x=>x.a>x.b).length,8]],
+["🥇","Medio millar","500 globos quitados en total",G=>[sa(G),500]],
+["🏹","Francotirador","20 globos a un mismo rival",G=>[mxx(agg(G,"r").map(x=>x.a)),20]],
+["3️⃣","Triplete","3 globos a un rival en una sola partida",G=>[mxx(G.map(g=>g.a)),3]],
+["✅","Ganador","Gana 25 enfrentamientos (quitar más que perder)",G=>[G.filter(g=>g.a>g.b).length,25]],
+["⚔️","Aplastante","Gana 100 enfrentamientos",G=>[G.filter(g=>g.a>g.b).length,100]],
+["😎","Sin piedad","5 rivales a los que nunca les has perdido un globo",G=>[agg(G,"r").filter(x=>x.b==0&&x.a>0).length,5]],
+["🏠","Local","25 registros en una misma pista",G=>[mxx(agg(G,"t").map(x=>x.g)),25]],
+["🧗","Fiel","Juega en 15 días o rondas distintas",G=>[agg(G,"d").length,15]],
+["🌟","Gran maestro","+5 de balance en las 8 pistas",G=>[agg(G,"t").filter(x=>x.a-x.b>=5).length,8]],
+["🎭","Mil caras","Enfrenta a 40 personajes distintos",G=>[agg(G,"r").length,40]],
+["🐒","Familia Kong","Enfrenta a Donkey, Diddy y Funky Kong",G=>grp(G,["Donkey Kong","Diddy Kong","Funky Kong"])],
+["🐢","Koopalings","Enfrenta a los 7 Koopalings",G=>grp(G,["Larry","Lemmy","Wendy","Ludwig","Iggy","Roy","Morton"])],
+["🍼","Guardería","Enfrenta a los 5 bebés",G=>grp(G,["Baby Mario","Baby Luigi","Baby Peach","Baby Daisy","Baby Rosalina"])],
+["👸","Realeza","Enfrenta a 6 princesas",G=>grp(G,["Peach","Daisy","Rosalina","Peach Oro Rosa","Gato Peach","Peachette"])],
+["🎮","Invitados","Enfrenta a los 8 invitados de otras sagas",G=>grp(G,["Link","Canela","Aldeano","Aldeana","Inkling Chico","Inkling Chica","Octoling Chico","Octoling Chica"])]];
+const grp=(G,L)=>[agg(G,"r").filter(x=>L.includes(x.n)).length,L.length];
 const ok=a=>{const[c,g]=a[3](S.games);return c>=g},unl=()=>ACH.map(ok);
 function vLog(){const L=ACH.map(a=>{const[c,g]=a[3](S.games);return{a,c,g,ok:c>=g}}),n=L.filter(x=>x.ok).length;
  return `<div class="card"><h2>🏆 Logros: ${n}/${L.length}</h2><div class="bar" style="height:16px"><i class="g" style="width:${n/L.length*100}%"></i></div></div>`+L.map(x=>`<div class="ach ${x.ok?"ok":""}"><div class="ae">${x.a[0]}</div><div class="info"><div class="name"><span>${esc(x.a[1])}</span><span class="meta">${Math.min(x.c,x.g)}/${x.g}</span></div><div class="meta">${esc(x.a[2])}</div><div class="bar"><i class="g" style="width:${Math.min(1,x.c/x.g)*100}%"></i></div></div></div>`).join("")}
@@ -338,11 +356,11 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  switch(el.dataset.act){
  case"tab":S.tab=v;S.cx=false;window.scrollTo(0,0);break;
  case"map":S.setT=v;break;
- case"pick":if(S.sel.includes(v))S.sel=S.sel.filter(x=>x!==v);else if(S.sel.length>=11){toast("Ya son 11 rivales");return}else S.sel.push(v);break;
- case"addc":{const n=S.q.trim();if(S.sel.length<11)S.sel.push(n);S.q="";break}
- case"rep":S.sel=[...S.last];break;
+ case"pick":if(S.match.p.length>=11){toast("Ya son 11 rivales");return}S.match.p.unshift({n:v,a:0,b:0});S.q="";save();break;
+ case"addc":{const n=S.q.trim();if(S.match.p.length<11)S.match.p.unshift({n,a:0,b:0});S.q="";save();break}
+ case"rm":S.match.p.splice(+el.dataset.i,1);save();break;
  case"clr":S.sel=[];break;
- case"start":S.match={t:S.setT,id:Date.now(),p:S.sel.map(n=>({n,a:0,b:0}))};S.last=[...S.sel];S.sel=[];S.setT="";S.q="";save();window.scrollTo(0,0);break;
+ case"start":S.match={t:S.setT,id:Date.now(),p:[]};S.setT="";S.q="";save();window.scrollTo(0,0);break;
  case"d":{const p=S.match.p[+el.dataset.i],k=el.dataset.k;p[k]=Math.max(0,p[k]+ +el.dataset.s);save();break}
  case"fin":{const b0=unl(),M=S.match,d=new Date().toISOString().slice(0,10);let c=0;M.p.forEach((x,i)=>{if(x.a+x.b>0){S.games.push({id:M.id+i,d,t:M.t,r:x.n,a:x.a,b:x.b,m:M.id});c++}});S.match=null;save();{const nw=ACH.filter((a,i)=>!b0[i]&&ok(a));nw.length?toast("🏆 ¡Logro desbloqueado: "+nw[0][1]+(nw.length>1?" y "+(nw.length-1)+" más":"")+"!",4000):toast(c+" rivales guardados 🎉")};S.tab="riv";window.scrollTo(0,0);break}
  case"cancel":if(S.cx){S.match=null;S.cx=false;save()}else{S.cx=true;render();setTimeout(()=>{if(S.cx){S.cx=false;render()}},3000);return}break;
@@ -353,6 +371,20 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  render()});
 document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;$("cb").innerHTML=chipsHtml()}});
 document.addEventListener("change",e=>{const f=e.target.dataset.f;if(f){F[f]=e.target.value;render()}});
+function chipsHtml(){const q=S.q.trim().toLowerCase(),inn=S.match?S.match.p.map(x=>x.n):[];
+ const add=q&&!allNames().some(n=>n.toLowerCase()===q)?`<button class="chip" data-act="addc">➕ Añadir “${esc(S.q.trim())}”</button>`:"";
+ return add+allNames().filter(n=>!inn.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>`<button class="chip" data-act="pick" data-v="${esc(n)}"><span class="ci">${IC[n]||"🎮"}</span> ${esc(n)}</button>`).join("")}
+function vPar(){
+ if(S.match){const M=S.match,n=M.p.length,A=M.p.reduce((s,x)=>s+x.a,0),B=M.p.reduce((s,x)=>s+x.b,0);
+ return `<div class="mh" style="background:${tbg(M.t)}"><div class="e">${tg(M.t)[0]}</div><div style="flex:1"><b>${esc(M.t)}</b><small>🎈 ${A} · 💥 ${B} · 👾 ${n}/11</small></div><button class="small" data-act="fin">Terminar ✅</button></div>
+ ${n<11?`<div class="card"><h2>➕ ¿Quién apareció?</h2><input type="text" id="q" placeholder="Buscar personaje…" value="${esc(S.q)}" autocomplete="off"><div class="chips pick" id="cb">${chipsHtml()}</div></div>`:'<div class="card meta">✅ Ya están los 11 rivales</div>'}
+ ${n?M.p.map((x,i)=>`<div class="pl"><div class="top">${av(x.n)}<span>${esc(x.n)}</span><button class="x" style="margin-left:auto" data-act="rm" data-i="${i}" aria-label="Quitar">✕</button></div><div class="sp">
+ <div class="s g"><small>🎈 Le quité</small><div class="ctl"><button data-act="d" data-i="${i}" data-k="a" data-s="-1">−</button><span class="n">${x.a}</span><button class="p" data-act="d" data-i="${i}" data-k="a" data-s="1">+</button></div></div>
+ <div class="s r"><small>💥 Me quitó</small><div class="ctl"><button data-act="d" data-i="${i}" data-k="b" data-s="-1">−</button><span class="n">${x.b}</span><button class="p" data-act="d" data-i="${i}" data-k="b" data-s="1">+</button></div></div></div></div>`).join(""):'<div class="empty">Toca a los personajes conforme los vayas viendo 👆</div>'}
+ <button class="big gr" data-act="fin">Terminar y guardar ✅</button>
+ <button class="big" style="background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:15px" data-act="cancel">${S.cx?"¿Seguro? Toca otra vez para descartar":"Cancelar partida"}</button>`}
+ return `<div class="card"><h2>🗺️ ¿En qué pista juegas?</h2><div class="tiles">${Object.keys(TR).map(t=>`<button class="tile ${S.setT===t?"on":""}" style="background:${tbg(t)}" data-act="map" data-v="${esc(t)}"><span>${TR[t][0]}</span>${esc(t)}</button>`).join("")}</div></div>
+ <button class="big" data-act="start" ${S.setT?"":"disabled"}>¡Empezar partida! 🎈</button>`}
 render();
 </script>
 </body>
