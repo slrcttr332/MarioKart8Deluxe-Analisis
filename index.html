@@ -79,6 +79,8 @@ input[type=text]{margin-bottom:10px}
 nav button{font-size:11px!important}
 .av{font-size:22px}.pick{max-height:190px;overflow-y:auto}.ci{font-size:16px}
 .plg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.plg .pl{margin:0;padding:8px;border-radius:16px;min-width:0}.plg .top{font-size:14px;gap:6px;margin-bottom:6px}.plg .top>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plg .av{width:32px;height:32px;font-size:18px}.plg .sp{grid-template-columns:1fr;gap:6px}.plg .s{padding:4px}.plg .s small{font-size:11px}.plg .ctl button{width:44px;height:44px;font-size:28px;border-width:3px}.plg .ctl .n{font-size:30px}.plg .x{font-size:16px;padding:0 2px}
+.plg{gap:6px}.plg .pl{padding:6px}.plg .top{margin-bottom:4px}.plg .av{width:28px;height:28px;font-size:16px}.plg .sp{gap:4px}.plg .s{padding:3px 4px}.plg .s small{display:none}.plg .s .ctl::before{font-size:16px}.plg .s.g .ctl::before{content:"🎈"}.plg .s.r .ctl::before{content:"💥"}.plg .ctl button{width:40px;height:40px;font-size:26px}.plg .ctl .n{font-size:26px;min-width:24px;text-align:center}
+.cl{flex-basis:100%;font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}.cn{color:var(--mute);font-size:11px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line);z-index:5}
 nav button{flex:1;max-width:130px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:6px 2px;border-radius:14px;cursor:pointer}
 nav button b{display:block;font-size:22px;font-weight:400}
@@ -377,7 +379,13 @@ function softPar(){const o=$("app"),t=document.createElement("div");t.innerHTML=
  ["#cb",".mh",".plg,.empty"].forEach(s=>{const a=o.querySelector(s),b=t.querySelector(s);if(a&&b)a.replaceWith(b)});
  const q=$("q");q.value=S.q;q.focus()}
 document.addEventListener("mousedown",e=>{if(e.target.closest('[data-act="pick"],[data-act="addc"]'))e.preventDefault()});
-function chipsHtml(){const q=S.q.trim().toLowerCase(),inn=S.match?S.match.p.map(x=>x.n):[];
+function chipsHtml(){const q=S.q.trim().toLowerCase(),inn=S.match?S.match.p.map(x=>x.n):[],cnt={};S.games.forEach(g=>{cnt[g.r]=(cnt[g.r]||0)+1});
+ const okn=n=>!inn.includes(n)&&(!q||n.toLowerCase().includes(q));
+ const chip=n=>`<button class="chip" data-act="pick" data-v="${esc(n)}"><span class="ci">${IC[n]||"🎮"}</span> ${esc(n)}${cnt[n]?` <small class="cn">×${cnt[n]}</small>`:""}</button>`;
+ const all=allNames().filter(okn),hist=all.filter(n=>cnt[n]).sort((a,b)=>cnt[b]-cnt[a]),rest=all.filter(n=>!cnt[n]);
+ const add=q&&!allNames().some(n=>n.toLowerCase()===q)?`<button class="chip" data-act="addc">➕ Añadir “${esc(S.q.trim())}”</button>`:"";
+ return add+(hist.length?`<div class="cl">⭐ Tus rivales frecuentes</div>`+hist.map(chip).join(""):"")+(rest.length?`<div class="cl">Todos los personajes</div>`+rest.map(chip).join(""):"")}
+function chipsHtmlOld(){const q=S.q.trim().toLowerCase(),inn=S.match?S.match.p.map(x=>x.n):[];
  const add=q&&!allNames().some(n=>n.toLowerCase()===q)?`<button class="chip" data-act="addc">➕ Añadir “${esc(S.q.trim())}”</button>`:"";
  return add+allNames().filter(n=>!inn.includes(n)&&(!q||n.toLowerCase().includes(q))).map(n=>`<button class="chip" data-act="pick" data-v="${esc(n)}"><span class="ci">${IC[n]||"🎮"}</span> ${esc(n)}</button>`).join("")}
 function vPar(){
