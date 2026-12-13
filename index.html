@@ -361,7 +361,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  case"map":S.setT=v;break;
  case"pick":if(S.match.p.length>=11){toast("Ya son 11 rivales");return}S.match.p.unshift({n:v,a:0,b:0});S.q="";save();softPar();return;
  case"addc":{const n=S.q.trim();if(S.match.p.length<11)S.match.p.unshift({n,a:0,b:0});S.q="";save();softPar();return}
- case"rm":S.match.p.splice(+el.dataset.i,1);save();break;
+ case"rm":S.match.p.splice(+el.dataset.i,1);save();break;case"startrep":S.match={t:S.setT,id:Date.now(),p:lr().map(n=>({n,a:0,b:0}))};S.setT="";S.q="";save();window.scrollTo(0,0);break;case"addlast":{lr().forEach(n=>{if(S.match.p.length<11&&!S.match.p.some(x=>x.n===n))S.match.p.push({n,a:0,b:0})});save();softPar();return}
  case"clr":S.sel=[];break;
  case"start":S.match={t:S.setT,id:Date.now(),p:[]};S.setT="";S.q="";save();window.scrollTo(0,0);break;
  case"d":{const p=S.match.p[+el.dataset.i],k=el.dataset.k;p[k]=Math.max(0,p[k]+ +el.dataset.s);save();break}
@@ -374,6 +374,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  render()});
 document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;$("cb").innerHTML=chipsHtml()}});
 document.addEventListener("change",e=>{const f=e.target.dataset.f;if(f){F[f]=e.target.value;render()}});
+function lr(){let m=0;S.games.forEach(g=>{if(g.m&&g.m>m)m=g.m});return m?S.games.filter(g=>g.m===m).map(g=>g.r):[]}
 function softPar(){const o=$("app"),t=document.createElement("div");t.innerHTML=vPar();
  if(!o.querySelector("#q")||!t.querySelector("#q")){render();return}
  ["#cb",".mh",".plg,.empty"].forEach(s=>{const a=o.querySelector(s),b=t.querySelector(s);if(a&&b)a.replaceWith(b)});
@@ -391,13 +392,14 @@ function chipsHtmlOld(){const q=S.q.trim().toLowerCase(),inn=S.match?S.match.p.m
 function vPar(){
  if(S.match){const M=S.match,n=M.p.length,A=M.p.reduce((s,x)=>s+x.a,0),B=M.p.reduce((s,x)=>s+x.b,0);
  return `<div class="mh" style="background:${tbg(M.t)}"><div class="e">${tg(M.t)[0]}</div><div style="flex:1"><b>${esc(M.t)}</b><small>🎈 ${A} · 💥 ${B} · 👾 ${n}/11</small></div><button class="small" data-act="fin">Terminar ✅</button></div>
- ${n<11?`<div class="card"><h2>➕ ¿Quién apareció?</h2><input type="text" id="q" placeholder="Buscar personaje…" value="${esc(S.q)}" autocomplete="off"><div class="chips pick" id="cb">${chipsHtml()}</div></div>`:'<div class="card meta">✅ Ya están los 11 rivales</div>'}
+ ${n<11?`<div class="card"><h2>➕ ¿Quién apareció?</h2>${lr().length?`<button class="small" style="margin-bottom:10px" data-act="addlast">🔁 Añadir los de la última partida</button>`:""}<input type="text" id="q" placeholder="Buscar personaje…" value="${esc(S.q)}" autocomplete="off"><div class="chips pick" id="cb">${chipsHtml()}</div></div>`:'<div class="card meta">✅ Ya están los 11 rivales</div>'}
  ${n?'<div class="plg">'+M.p.map((x,i)=>`<div class="pl"><div class="top">${av(x.n)}<span>${esc(x.n)}</span><button class="x" style="margin-left:auto" data-act="rm" data-i="${i}" aria-label="Quitar">✕</button></div><div class="sp">
  <div class="s g"><small>🎈 Le quité</small><div class="ctl"><button data-act="d" data-i="${i}" data-k="a" data-s="-1">−</button><span class="n">${x.a}</span><button class="p" data-act="d" data-i="${i}" data-k="a" data-s="1">+</button></div></div>
  <div class="s r"><small>💥 Me quitó</small><div class="ctl"><button data-act="d" data-i="${i}" data-k="b" data-s="-1">−</button><span class="n">${x.b}</span><button class="p" data-act="d" data-i="${i}" data-k="b" data-s="1">+</button></div></div></div></div>`).join("")+'</div>':'<div class="empty">Toca a los personajes conforme los vayas viendo 👆</div>'}
  <button class="big gr" data-act="fin">Terminar y guardar ✅</button>
  <button class="big" style="background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:15px" data-act="cancel">${S.cx?"¿Seguro? Toca otra vez para descartar":"Cancelar partida"}</button>`}
  return `<div class="card"><h2>🗺️ ¿En qué pista juegas?</h2><div class="tiles">${Object.keys(TR).map(t=>`<button class="tile ${S.setT===t?"on":""}" style="background:${tbg(t)}" data-act="map" data-v="${esc(t)}"><span>${TR[t][0]}</span>${esc(t)}</button>`).join("")}</div></div>
+ ${lr().length?`<button class="big" style="background:var(--blue);color:#fff;margin-bottom:10px" data-act="startrep" ${S.setT?"":"disabled"}>🔁 Mismos rivales de la última (${lr().length})</button>`:""}
  <button class="big" data-act="start" ${S.setT?"":"disabled"}>¡Empezar partida! 🎈</button>`}
 render();
 </script>
