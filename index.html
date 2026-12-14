@@ -81,6 +81,8 @@ nav button{font-size:11px!important}
 .plg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.plg .pl{margin:0;padding:8px;border-radius:16px;min-width:0}.plg .top{font-size:14px;gap:6px;margin-bottom:6px}.plg .top>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plg .av{width:32px;height:32px;font-size:18px}.plg .sp{grid-template-columns:1fr;gap:6px}.plg .s{padding:4px}.plg .s small{font-size:11px}.plg .ctl button{width:44px;height:44px;font-size:28px;border-width:3px}.plg .ctl .n{font-size:30px}.plg .x{font-size:16px;padding:0 2px}
 .plg{gap:6px}.plg .pl{padding:6px}.plg .top{margin-bottom:4px}.plg .av{width:28px;height:28px;font-size:16px}.plg .sp{gap:4px}.plg .s{padding:3px 4px}.plg .s small{display:none}.plg .s .ctl::before{font-size:16px}.plg .s.g .ctl::before{content:"🎈"}.plg .s.r .ctl::before{content:"💥"}.plg .ctl button{width:40px;height:40px;font-size:26px}.plg .ctl .n{font-size:26px;min-width:24px;text-align:center}
 .cl{flex-basis:100%;font-size:12px;font-weight:600;color:var(--mute);margin-top:4px}.cn{color:var(--mute);font-size:11px}
+.dh{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;color:var(--ink);font:inherit;font-weight:600;font-size:16px;padding:6px 2px;cursor:pointer;text-align:left}.pt{border-top:2px dashed var(--line);margin-top:6px;padding-top:4px}.pt .dh{font-size:15px}
+.rec{display:flex;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:var(--shadow)}.rv{font-size:22px;font-weight:700}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:2px solid var(--line);z-index:5}
 nav button{flex:1;max-width:130px;border:0;background:none;color:var(--mute);font:inherit;font-size:12px;padding:6px 2px;border-radius:14px;cursor:pointer}
 nav button b{display:block;font-size:22px;font-weight:400}
@@ -253,10 +255,13 @@ const FIX={Daysi:"Daisy",Toadete:"Toadette",Luis:"Luigi",Inkling:"Inkling Chico"
 function parse(raw,label,t0){const o=[];let tr="",i=0;raw.split("\n").forEach(l=>{l=l.trim();let m;if((m=l.match(/^[>-]\s*(.+)$/)))tr=m[1].trim();else if((m=l.match(/^(\d+)-(\d+)\s+(.+)$/))){const a=+m[1],b=+m[2];if(a+b>0){const n=m[3].trim();o.push({id:t0+(i++),d:label,t:tr,r:FIX[n]||n,a,b})}}});return o}
 let S={games:[],tab:"par",setT:"",sel:[],q:"",match:null,last:[],cx:false};
 let F={t:"",r:"",d:""};
+try{S.ord=localStorage.getItem("mk8d-ord")||"lleg"}catch(e){S.ord="lleg"}
 try{const s=localStorage.getItem(KEY);if(s)S.games=JSON.parse(s)}catch(e){}
 try{const s=JSON.parse(localStorage.getItem(K2)||"null");if(s){S.match=s.match||null;S.last=s.last||[]}}catch(e){}
 if(!S.games.length){S.games=[...parse(RAW1,"Ronda 1",1),...parse(RAW2,"Ronda 2",1000)];save()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S.games));localStorage.setItem(K2,JSON.stringify({match:S.match,last:S.last}))}catch(e){}}
+function ld(t){const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+try{if(!localStorage.getItem("mk8d-mig1")){S.games.forEach(g=>{if(g.m>1e12)g.d=ld(g.m)});localStorage.setItem("mk8d-mig1","1");save()}}catch(e){}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
@@ -354,18 +359,18 @@ const ok=a=>{const[c,g]=a[3](S.games);return c>=g},unl=()=>ACH.map(ok);
 function vLog(){const L=ACH.map(a=>{const[c,g]=a[3](S.games);return{a,c,g,ok:c>=g}}),n=L.filter(x=>x.ok).length;
  return `<div class="card"><h2>🏆 Logros: ${n}/${L.length}</h2><div class="bar" style="height:16px"><i class="g" style="width:${n/L.length*100}%"></i></div></div>`+L.map(x=>`<div class="ach ${x.ok?"ok":""}"><div class="ae">${x.a[0]}</div><div class="info"><div class="name"><span>${esc(x.a[1])}</span><span class="meta">${Math.min(x.c,x.g)}/${x.g}</span></div><div class="meta">${esc(x.a[2])}</div><div class="bar"><i class="g" style="width:${Math.min(1,x.c/x.g)*100}%"></i></div></div></div>`).join("")}
 function render(){$("nav").innerHTML=TABS.map(([k,i,l])=>`<button class="${S.tab===k?"on":""}" data-act="tab" data-v="${k}"><b>${i}</b>${l}</button>`).join("");
- $("app").innerHTML={par:vPar,riv:vRiv,pis:vPis,gra:vGra,log:vLog,his:vHis}[S.tab]()}
+ $("app").innerHTML={par:vPar,riv:vRiv,pis:vPis,gra:()=>vGra()+vGraX(),log:vLog2,his:vHis2}[S.tab]()}
 document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if(!el)return;const v=el.dataset.v;
  switch(el.dataset.act){
  case"tab":S.tab=v;S.cx=false;window.scrollTo(0,0);break;
  case"map":S.setT=v;break;
- case"pick":if(S.match.p.length>=11){toast("Ya son 11 rivales");return}S.match.p.unshift({n:v,a:0,b:0});S.q="";save();softPar();return;
- case"addc":{const n=S.q.trim();if(S.match.p.length<11)S.match.p.unshift({n,a:0,b:0});S.q="";save();softPar();return}
- case"rm":S.match.p.splice(+el.dataset.i,1);save();break;case"startrep":S.match={t:S.setT,id:Date.now(),p:lr().map(n=>({n,a:0,b:0}))};S.setT="";S.q="";save();window.scrollTo(0,0);break;case"addlast":{lr().forEach(n=>{if(S.match.p.length<11&&!S.match.p.some(x=>x.n===n))S.match.p.push({n,a:0,b:0})});save();softPar();return}
+ case"pick":if(S.match.p.length>=11){toast("Ya son 11 rivales");return}S.match.p.push({n:v,a:0,b:0});S.q="";save();softPar();return;
+ case"addc":{const n=S.q.trim();if(S.match.p.length<11)S.match.p.push({n,a:0,b:0});S.q="";save();softPar();return}
+ case"rm":S.match.p.splice(+el.dataset.i,1);save();break;case"ord":S.ord=v;try{localStorage.setItem("mk8d-ord",v)}catch(x){}break;case"mv":{const i=+el.dataset.i,j=i+ +el.dataset.s,p=S.match.p;if(j>=0&&j<p.length){[p[i],p[j]]=[p[j],p[i]];save()}break}case"tg":S.op[v]=el.dataset.o!=="1";break;case"ex":S.all="o";S.op={};break;case"co":S.all="c";S.op={};break;case"lt":S.lt=v;window.scrollTo(0,0);break;case"lf":S.lf=v;break;case"delp":if(S.cd===v){S.games=S.games.filter(g=>pk(g)!==v);S.cd="";save()}else{S.cd=v;render();setTimeout(()=>{if(S.cd===v){S.cd="";render()}},3000);return}break;case"startrep":S.match={t:S.setT,id:Date.now(),p:lr().map(n=>({n,a:0,b:0}))};S.setT="";S.q="";save();window.scrollTo(0,0);break;case"addlast":{lr().forEach(n=>{if(S.match.p.length<11&&!S.match.p.some(x=>x.n===n))S.match.p.push({n,a:0,b:0})});save();softPar();return}
  case"clr":S.sel=[];break;
  case"start":S.match={t:S.setT,id:Date.now(),p:[]};S.setT="";S.q="";save();window.scrollTo(0,0);break;
  case"d":{const p=S.match.p[+el.dataset.i],k=el.dataset.k;p[k]=Math.max(0,p[k]+ +el.dataset.s);save();break}
- case"fin":{const b0=unl(),M=S.match,d=new Date().toISOString().slice(0,10);let c=0;M.p.forEach((x,i)=>{if(x.a+x.b>0){S.games.push({id:M.id+i,d,t:M.t,r:x.n,a:x.a,b:x.b,m:M.id});c++}});S.match=null;save();{const nw=ACH.filter((a,i)=>!b0[i]&&ok(a));nw.length?toast("🏆 ¡Logro desbloqueado: "+nw[0][1]+(nw.length>1?" y "+(nw.length-1)+" más":"")+"!",4000):toast(c+" rivales guardados 🎉")};S.tab="riv";window.scrollTo(0,0);break}
+ case"fin":{const b0=unl(),M=S.match,d=ld(M.id);let c=0;M.p.forEach((x,i)=>{if(x.a+x.b>0){S.games.push({id:M.id+i,d,t:M.t,r:x.n,a:x.a,b:x.b,m:M.id});c++}});S.match=null;save();{const nw=ACH.filter((a,i)=>!b0[i]&&ok(a));nw.length?toast("🏆 ¡Logro desbloqueado: "+nw[0][1]+(nw.length>1?" y "+(nw.length-1)+" más":"")+"!",4000):toast(c+" rivales guardados 🎉")};S.tab="riv";window.scrollTo(0,0);break}
  case"cancel":if(S.cx){S.match=null;S.cx=false;save()}else{S.cx=true;render();setTimeout(()=>{if(S.cx){S.cx=false;render()}},3000);return}break;
  case"rf":F={t:"",r:"",d:""};break;
  case"del":S.games=S.games.filter(g=>String(g.id)!==v);save();break;
@@ -374,6 +379,90 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-act]");if
  render()});
 document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;$("cb").innerHTML=chipsHtml()}});
 document.addEventListener("change",e=>{const f=e.target.dataset.f;if(f){F[f]=e.target.value;render()}});
+const pk=g=>g.m?String(g.m):g.d+"|"+g.t,bs=v=>(v>0?"+":"")+v;
+const ordP=M=>{const L=M.p.map((x,i)=>({x,i}));if(S.ord==="alf")L.sort((a,b)=>a.x.n.localeCompare(b.x.n));return L};
+function PT(G){const o={},L=[];G.forEach(g=>{const k=pk(g);if(!o[k]){o[k]={k,t:g.t,m:g.m,d:g.d,rs:[],a:0,b:0};L.push(o[k])}const p=o[k];p.rs.push(g);p.a+=g.a;p.b+=g.b});return L}
+S.op={};S.cd="";S.all="";S.lt="log";S.lf="all";S.ha="";S.hb="";
+const vs=(G,n)=>agg(G,"r").find(x=>x.n===n)||{a:0,b:0,g:0};
+function stk(G,f){let b=0,c=0;PT(G).forEach(p=>{if(f(p)){c++;b=Math.max(b,c)}else c=0});return b}
+const hrp=p=>p.m?new Date(+p.m).getHours():-1,pdn=G=>mxx(Object.values(PT(G).reduce((o,p)=>(o[p.d]=(o[p.d]||0)+1,o),{})));
+ACH.push(
+["🔥","Calentando","50 globos quitados en total",G=>[sa(G),50]],
+["🌋","Leyenda","1000 globos quitados en total",G=>[sa(G),1000]],
+["🎲","Aficionado","Juega 10 partidas",G=>[PT(G).length,10]],
+["🕹️","Adicto","Juega 50 partidas",G=>[PT(G).length,50]],
+["💎","Vicio total","Juega 100 partidas",G=>[PT(G).length,100]],
+["🏅","En racha","3 partidas seguidas con balance positivo",G=>[stk(G,p=>p.a>p.b),3]],
+["🚄","Tren sin frenos","6 partidas seguidas con balance positivo",G=>[stk(G,p=>p.a>p.b),6]],
+["💥","Dominio total","+10 de balance en una sola partida",G=>[mxx(PT(G).map(p=>p.a-p.b)),10]],
+["☄️","Masacre","15 globos quitados en una partida",G=>[mxx(PT(G).map(p=>p.a)),15]],
+["🤜","Rivalidad","25 registros contra un mismo rival",G=>[mxx(agg(G,"r").map(x=>x.g)),25]],
+["🏃","Maratón","5 partidas en un solo día",G=>[pdn(G),5]],
+["🥵","Súper maratón","10 partidas en un solo día",G=>[pdn(G),10]],
+["🦉","Búho nocturno","Juega una partida entre las 12 y las 5 am",G=>[PT(G).filter(p=>hrp(p)>=0&&hrp(p)<5).length,1],1],
+["🌅","Madrugador","Juega una partida entre las 5 y las 8 am",G=>[PT(G).filter(p=>hrp(p)>=5&&hrp(p)<8).length,1],1],
+["🤝","Empate épico","Termina una partida en balance 0 con 5+ globos quitados",G=>[PT(G).filter(p=>p.a==p.b&&p.a>=5).length,1],1]);
+["Bowser","Bowser Jr.","Bowsitos","Rey Boo","Mario de Metal","Waluigi","Canela","Huesitos"].forEach(n=>ACH.push([IC[n]||"🎯","Caza a "+n,"10 globos a "+n+" en total",G=>[vs(G,n).a,10]]));
+document.addEventListener("change",e=>{const t=e.target,v=t.value;if(t.dataset.h){S[t.dataset.h==="a"?"ha":"hb"]=v;render();return}if(!v)return;if(t.dataset.pd){S.games.forEach(g=>{if(pk(g)===t.dataset.pd)g.d=v});save();render()}if(t.dataset.dd){S.games.forEach(g=>{if(g.d===t.dataset.dd)g.d=v});save();render()}});
+function vHis2(){const L=fg(),ds={},iso=d=>/^\d{4}-/.test(d);
+ L.forEach(g=>{const o=ds[g.d]=ds[g.d]||{d:g.d,ps:{}};(o.ps[pk(g)]=o.ps[pk(g)]||{k:pk(g),t:g.t,m:g.m,rs:[]}).rs.push(g)});
+ const D=Object.values(ds).sort((x,y)=>iso(x.d)&&iso(y.d)?y.d.localeCompare(x.d):iso(x.d)?-1:iso(y.d)?1:0);
+ const op=(k,df)=>S.op[k]!==undefined?S.op[k]:S.all==="o"?true:S.all==="c"?false:df,sm=rs=>[rs.reduce((s,g)=>s+g.a,0),rs.reduce((s,g)=>s+g.b,0)];
+ const G1=a=>`<b style="color:var(--green)">${a}</b>`,R1=b=>`<b style="color:var(--red)">${b}</b>`;
+ const body=D.map((dd,di)=>{const P=Object.values(dd.ps).sort((x,y)=>(y.m||0)-(x.m||0)),[a,b]=sm(P.flatMap(p=>p.rs)),ko="d:"+dd.d,o=op(ko,di===0);
+  const ps=o?`<div class="chips" style="margin:4px 0 8px"><label class="small">📅 Cambiar fecha de todo el día <input type="date" data-dd="${esc(dd.d)}" ${iso(dd.d)?`value="${dd.d}"`:""} style="margin:0"></label></div>`+P.map(p=>{const[pa,pb]=sm(p.rs),kp="p:"+p.k,po=op(kp,false),tm=p.m?new Date(+p.m).toLocaleTimeString("es-MX",{hour:"numeric",minute:"2-digit"})+" · ":"";
+   return `<div class="pt"><button class="dh" data-act="tg" data-v="${esc(kp)}" data-o="${po?1:0}"><span>${po?"▾":"▸"} ${tg(p.t)[0]} ${esc(p.t)}</span><span class="meta">${tm}${p.rs.length} 👾 · ${G1(pa)}–${R1(pb)}</span></button>`+(po?p.rs.map(g=>`<div class="hist">${av(g.r)}<div class="info"><div style="font-weight:600">${esc(g.r)}</div></div><div class="sc">${G1(g.a)} – ${R1(g.b)}</div><button class="x" data-act="del" data-v="${g.id}" aria-label="Borrar">✕</button></div>`).join("")+`<div class="chips" style="margin:6px 0"><label class="small">📅 <input type="date" data-pd="${esc(p.k)}" ${iso(p.rs[0].d)?`value="${p.rs[0].d}"`:""} style="margin:0"></label><button class="small" data-act="delp" data-v="${esc(p.k)}">${S.cd===p.k?"¿Seguro? Toca otra vez":"🗑 Borrar partida"}</button></div>`:"")+`</div>`}).join(""):"";
+  return `<div class="card" style="padding:10px"><button class="dh" data-act="tg" data-v="${esc(ko)}" data-o="${o?1:0}"><span>${o?"▾":"▸"} 📅 ${esc(dl(dd.d))}</span><span class="meta">${P.length} partidas · ${G1(a)}–${R1(b)}</span></button>${ps}</div>`}).join("");
+ return fbar()+`<div class="chips" style="margin-bottom:10px"><button class="small" data-act="ex">Abrir todo</button><button class="small" data-act="co">Cerrar todo</button></div>`+(body||'<div class="empty">Sin partidas con estos filtros</div>')+`<div class="card"><h2>💾 Respaldo</h2><p class="meta" style="margin:0 0 8px">Tus datos viven en este navegador. Copia un respaldo para guardarlo o pasarlo a otro dispositivo.</p><button class="small" data-act="copy">Copiar respaldo</button> <button class="small" data-act="imp">Importar</button><textarea id="bk" rows="3" style="margin-top:10px" placeholder="Pega aquí un respaldo para importarlo"></textarea></div>`}
+function vGraX(){const L=fg();if(!L.length)return"";const P=PT(L);let c=0;const pts=P.map(p=>c+=p.a-p.b),mn=Math.min(0,...pts),mxv=Math.max(0,...pts),rg=(mxv-mn)||1,xy=(v,i)=>[(P.length>1?i/(P.length-1):.5)*300,110-(v-mn)/rg*110];
+ const wr=k=>{const m={};L.forEach(g=>{const z=m[g[k]]=m[g[k]]||{n:g[k],w:0,g:0};z.g++;if(g.a>g.b)z.w++});return Object.values(m).map(x=>({...x,v:Math.round(x.w/x.g*100)}))};
+ const pb=(A,col)=>A.length?A.map(x=>`<div class="hbr"><span class="hn">${esc(x.n)}</span><div class="hbt"><i style="width:${x.v}%;background:${col}"></i></div><b>${x.v}%</b></div>`).join(""):'<div class="empty">Sin datos</div>';
+ const wt=wr("t"),rc={};L.forEach(g=>{const k=g.a+"–"+g.b;rc[k]=(rc[k]||0)+1});
+ const rs=Object.entries(rc).map(([n,k])=>({n,c:k})).sort((x,y)=>y.c-x.c).slice(0,8),Tp=agg(P,"t").sort((x,y)=>(y.a-y.b)-(x.a-x.b)),fav=Tp[0],bad=Tp[Tp.length-1];
+ const aa=P.reduce((s,p)=>s+p.a,0),bb=P.reduce((s,p)=>s+p.b,0),rv=[...new Set(S.games.map(g=>g.r))].sort();
+ const cd=n=>{if(!n)return'<div class="empty" style="padding:8px">Elige un rival</div>';const x=agg(L.filter(g=>g.r===n),"r")[0]||{a:0,b:0,g:0};return `<div class="row">${av(n)}<div class="info"><div class="name"><span>${esc(n)}</span>${bal(x.a-x.b)}</div>${bar(x.a,x.b)}<div class="meta">🎈 ${x.a} · 💥 ${x.b} · ${x.g} registros</div></div></div>`};
+ const sel=(k,v)=>`<select data-h="${k}"><option value="">Rival ${k==="a"?"1":"2"}…</option>${rv.map(r=>`<option ${r===v?"selected":""}>${esc(r)}</option>`).join("")}</select>`;
+ return `<div class="tot"><div><b>${P.length}</b><span>partidas</span></div><div><b style="color:var(--green)">${(aa/P.length).toFixed(1)}</b><span>quitados / partida</span></div><div><b style="color:var(--red)">${(bb/P.length).toFixed(1)}</b><span>perdidos / partida</span></div></div>
+ <div class="card"><h2>📈 Balance acumulado por partida</h2><svg viewBox="0 0 300 110" style="width:100%;height:auto;overflow:visible"><line x1="0" x2="300" y1="${xy(0,0)[1]}" y2="${xy(0,0)[1]}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4"/><polyline fill="none" stroke="var(--purple)" stroke-width="3" stroke-linejoin="round" points="${pts.map((v,i)=>xy(v,i).join(",")).join(" ")}"/></svg><div class="meta">Sube si ganas globos y baja si los pierdes · ahora: ${bal(c)}</div></div>
+ <div class="hl"><div class="v"><small>🌟 Tu pista favorita</small><b>${esc(fav.n)}</b><small>balance ${bs(fav.a-fav.b)}</small></div><div class="nm"><small>💀 Tu pista maldita</small><b>${esc(bad.n)}</b><small>balance ${bs(bad.a-bad.b)}</small></div></div>
+ <div class="card"><h2>✅ % de victorias por pista</h2>${pb(Object.keys(TR).map(t=>wt.find(x=>x.n===t)).filter(Boolean).map(x=>({...x,n:TR[x.n][0]+" "+x.n})),"var(--green)")}<div class="meta">Victoria = quitar más globos de los que pierdes ante ese rival</div></div>
+ <div class="card"><h2>🏅 % de victorias por rival</h2>${pb(wr("r").filter(x=>x.g>=3).sort((x,y)=>y.v-x.v||y.g-x.g).slice(0,8),"var(--blue)")}<div class="meta">Rivales con 3 o más registros</div></div>
+ <div class="card"><h2>🎲 Resultados más comunes</h2>${hb(rs,"c","var(--purple)")}<div class="meta">Quitados – perdidos en cada enfrentamiento</div></div>
+ <div class="card"><h2>⚔️ Cara a cara</h2><div class="fb" style="grid-template-columns:1fr 1fr">${sel("a",S.ha)}${sel("b",S.hb)}</div>${cd(S.ha)}${cd(S.hb)}</div>`}
+function vRec(){const G=S.games,P=PT(G),Rv=agg(G,"r"),Tp=agg(P,"t"),Dp=agg(P,"d");if(!G.length)return'<div class="empty">Aún no hay datos</div>';
+ const best=(A,f)=>A.reduce((m,x)=>!m||f(x)>f(m)?x:m,null),rows=[],add=(e,t,v,d)=>rows.push(`<div class="rec"><div class="ae">${e}</div><div class="info"><div class="meta">${t}</div><div class="rv">${v}</div><div class="meta">${d}</div></div></div>`);
+ const pl=p=>esc((TR[p.t]?TR[p.t][0]+" ":"")+p.t+" · "+dl(p.d)),gl=g=>esc(g.r+" · "+g.t);let p,g,r,t,d;
+ p=best(P,x=>x.a);add("🎈","Más globos quitados en una partida",p.a,pl(p));
+ p=best(P,x=>x.b);add("💥","Más globos perdidos en una partida",p.b,pl(p));
+ p=best(P,x=>x.a-x.b);add("🚀","Mejor balance en una partida",bs(p.a-p.b),pl(p));
+ p=best(P,x=>x.b-x.a);add("🥶","Peor balance en una partida",bs(p.a-p.b),pl(p));
+ p=best(P,x=>x.rs.length);add("👥","Más rivales en una partida",p.rs.length,pl(p));
+ g=best(G,x=>x.a);add("🎯","Más globos a un rival en un enfrentamiento",g.a,gl(g));
+ g=best(G,x=>x.b);add("😵","Más globos perdidos ante un rival",g.b,gl(g));
+ g=best(G,x=>x.a-x.b);add("🏆","Mejor victoria",g.a+"–"+g.b,gl(g));
+ g=best(G,x=>x.b-x.a);add("🩹","Peor derrota",g.a+"–"+g.b,gl(g));
+ r=best(Rv,x=>x.g);add("🤝","Rival más enfrentado",esc(r.n),r.g+" registros");
+ r=best(Rv,x=>x.a-x.b);add("😈","Víctima favorita",esc(r.n),"balance "+bs(r.a-r.b));
+ r=best(Rv,x=>x.b-x.a);add("😱","Tu pesadilla",esc(r.n),"balance "+bs(r.a-r.b));
+ r=best(Rv,x=>x.a);add("🎈","A quién más globos le has quitado",esc(r.n),r.a+" globos");
+ r=best(Rv,x=>x.b);add("💥","Quién más globos te ha quitado",esc(r.n),r.b+" globos");
+ t=best(Tp,x=>x.g);add("🗺️","Pista más jugada",esc(t.n),t.g+" partidas");
+ t=best(Tp,x=>x.a-x.b);add("🌟","Mejor pista",esc(t.n),"balance "+bs(t.a-t.b));
+ t=best(Tp,x=>x.b-x.a);add("💀","Peor pista",esc(t.n),"balance "+bs(t.a-t.b));
+ d=best(Dp,x=>x.g);add("📅","Día con más partidas",esc(dl(d.n)),d.g+" partidas");
+ d=best(Dp,x=>x.a-x.b);add("🔥","Mejor día",esc(dl(d.n)),"balance "+bs(d.a-d.b));
+ d=best(Dp,x=>x.b-x.a);add("🌧️","Peor día",esc(dl(d.n)),"balance "+bs(d.a-d.b));
+ add("🏅","Mayor racha de partidas ganando",stk(G,x=>x.a>x.b),"partidas seguidas con balance positivo");
+ add("🧊","Mayor racha de partidas perdiendo",stk(G,x=>x.a<x.b),"partidas seguidas con balance negativo");
+ add("🎮","Partidas jugadas",P.length,Dp.length+" días o rondas");
+ add("🎈","Globos quitados en total",sa(G),(sa(G)/P.length).toFixed(1)+" por partida");
+ add("💥","Globos perdidos en total",G.reduce((s,x)=>s+x.b,0),(G.reduce((s,x)=>s+x.b,0)/P.length).toFixed(1)+" por partida");
+ add("👾","Personajes distintos enfrentados",Rv.length,"de "+ROSTER.length+" en la lista");
+ return rows.join("")}
+function vLog2(){const L=ACH.map(a=>{const[c,g]=a[3](S.games);return{a,c,g,ok:c>=g}}),n=L.filter(x=>x.ok).length,f=S.lf||"all",V=L.filter(x=>f==="ok"?x.ok:f==="no"?!x.ok:true).sort((x,y)=>y.ok-x.ok);
+ const ch=(a,k,l,cur)=>`<button class="chip ${cur===k?"on":""}" data-act="${a}" data-v="${k}">${l}</button>`,sub=`<div class="chips" style="margin-bottom:12px">${ch("lt","log","🏆 Logros",S.lt)}${ch("lt","rec","📌 Récords",S.lt)}</div>`;
+ if(S.lt==="rec")return sub+vRec();
+ return sub+`<div class="card"><h2>🏆 Logros: ${n}/${L.length}</h2><div class="bar" style="height:16px"><i class="g" style="width:${n/L.length*100}%"></i></div><div class="chips" style="margin-top:10px">${ch("lf","all","Todos",f)}${ch("lf","ok","✅ Obtenidos",f)}${ch("lf","no","⏳ Pendientes",f)}</div></div>`+V.map(x=>{const sec=x.a[4]&&!x.ok;return `<div class="ach ${x.ok?"ok":""}"><div class="ae">${sec?"❓":x.a[0]}</div><div class="info"><div class="name"><span>${sec?"Logro secreto":esc(x.a[1])}</span>${sec?"":`<span class="meta">${Math.min(x.c,x.g)}/${x.g}</span>`}</div><div class="meta">${sec?"Sigue jugando para descubrirlo":esc(x.a[2])}</div>${sec?"":`<div class="bar"><i class="g" style="width:${Math.min(1,x.c/x.g)*100}%"></i></div>`}</div></div>`}).join("")}
 function lr(){let m=0;S.games.forEach(g=>{if(g.m&&g.m>m)m=g.m});return m?S.games.filter(g=>g.m===m).map(g=>g.r):[]}
 function softPar(){const o=$("app"),t=document.createElement("div");t.innerHTML=vPar();
  if(!o.querySelector("#q")||!t.querySelector("#q")){render();return}
@@ -392,8 +481,9 @@ function chipsHtmlOld(){const q=S.q.trim().toLowerCase(),inn=S.match?S.match.p.m
 function vPar(){
  if(S.match){const M=S.match,n=M.p.length,A=M.p.reduce((s,x)=>s+x.a,0),B=M.p.reduce((s,x)=>s+x.b,0);
  return `<div class="mh" style="background:${tbg(M.t)}"><div class="e">${tg(M.t)[0]}</div><div style="flex:1"><b>${esc(M.t)}</b><small>🎈 ${A} · 💥 ${B} · 👾 ${n}/11</small></div><button class="small" data-act="fin">Terminar ✅</button></div>
+ <div class="chips" style="margin-bottom:10px"><span class="meta" style="align-self:center">Orden:</span>${[["lleg","Llegada"],["alf","A‑Z"],["man","Manual ◀▶"]].map(([k,l])=>`<button class="chip ${S.ord===k?"on":""}" data-act="ord" data-v="${k}">${l}</button>`).join("")}</div>
  ${n<11?`<div class="card"><h2>➕ ¿Quién apareció?</h2>${lr().length?`<button class="small" style="margin-bottom:10px" data-act="addlast">🔁 Añadir los de la última partida</button>`:""}<input type="text" id="q" placeholder="Buscar personaje…" value="${esc(S.q)}" autocomplete="off"><div class="chips pick" id="cb">${chipsHtml()}</div></div>`:'<div class="card meta">✅ Ya están los 11 rivales</div>'}
- ${n?'<div class="plg">'+M.p.map((x,i)=>`<div class="pl"><div class="top">${av(x.n)}<span>${esc(x.n)}</span><button class="x" style="margin-left:auto" data-act="rm" data-i="${i}" aria-label="Quitar">✕</button></div><div class="sp">
+ ${n?'<div class="plg">'+ordP(M).map(({x,i})=>`<div class="pl"><div class="top">${av(x.n)}<span>${esc(x.n)}</span>${S.ord==="man"?`<button class="x" style="margin-left:auto" data-act="mv" data-i="${i}" data-s="-1">◀</button><button class="x" data-act="mv" data-i="${i}" data-s="1">▶</button>`:""}<button class="x" style="${S.ord==="man"?"":"margin-left:auto"}" data-act="rm" data-i="${i}" aria-label="Quitar">✕</button></div><div class="sp">
  <div class="s g"><small>🎈 Le quité</small><div class="ctl"><button data-act="d" data-i="${i}" data-k="a" data-s="-1">−</button><span class="n">${x.a}</span><button class="p" data-act="d" data-i="${i}" data-k="a" data-s="1">+</button></div></div>
  <div class="s r"><small>💥 Me quitó</small><div class="ctl"><button data-act="d" data-i="${i}" data-k="b" data-s="-1">−</button><span class="n">${x.b}</span><button class="p" data-act="d" data-i="${i}" data-k="b" data-s="1">+</button></div></div></div></div>`).join("")+'</div>':'<div class="empty">Toca a los personajes conforme los vayas viendo 👆</div>'}
  <button class="big gr" data-act="fin">Terminar y guardar ✅</button>
